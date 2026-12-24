@@ -1,110 +1,214 @@
-import type { ActorConfig, ActorState, RenderFrame } from '../core/contracts.ts';
+import type { ActorConfig, ActorState, ArenaConfig, RenderFrame } from '../core/contracts.ts';
+import type { Catalog } from '../content/catalog/contracts.ts';
+import { loadArenaArt } from './assets.ts';
+import type { ArtSet } from './assets.ts';
+import { ART_FRAME, ART_HEADING_OFFSET, ART_ORIGIN, WHEEL_MOUNTS, cartAssetKeys, resolveVehicleVisual } from './visuals.ts';
+import type { VehicleVisual, DriverExpression } from './visuals.ts';
+import { driverExpression, pulseProgress, updatePulses } from './feedback.ts';
+import type { VisualPulse } from './feedback.ts';
 
-const palette = {
-  ink: '#343332', cream: '#fff9e8', sand: '#e4d4b4',
-  blue: '#4e80b7', blueLight: '#8bb6d6', orange: '#dc883d', orangeLight: '#f4bb6b',
-};
+const palette = { ink: '#302e2d', cream: '#f5e1ba', floor: '#e8cca8', sand: '#bba086', blue: '#357fc2', amber: '#e98536',
+  graphite: '#434042', shield: '#86c7f5', shieldEdge: '#2375bc', boost: '#f7bf62' };
+/** Render-only visual scale. This is not consulted by rules or used for collision geometry. */
+export const DEFAULT_CART_ART_DIAMETER = 104;
+
+export type RendererOptions = Readonly<{
+  cartArtDiameter?: number;
+  reducedMotion?: boolean;
+}>;
 
 function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string, stroke?: string, line = 2) {
-  ctx.beginPath();
-  ctx.roundRect(x, y, w, h, r);
-  ctx.fillStyle = fill;
-  ctx.fill();
+  if (w <= 0 || h <= 0) return;
+  ctx.beginPath(); ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); ctx.fillStyle = fill; ctx.fill();
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line; ctx.stroke(); }
 }
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, fill: string, stroke?: string, line = 2) {
-  ctx.beginPath();
-  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = fill;
-  ctx.fill();
+  ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fillStyle = fill; ctx.fill();
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = line; ctx.stroke(); }
 }
-function hamster(ctx: CanvasRenderingContext2D) {
-  const fur = '#c7975d';
-  ellipse(ctx, -17, -14, 7, 8, fur, palette.ink);
-  ellipse(ctx, 0, -14, 7, 8, fur, palette.ink);
-  ellipse(ctx, -8, -5, 16, 16, fur, palette.ink);
-  ellipse(ctx, -5, 0, 11, 8, '#f4d9ad');
-  ellipse(ctx, -3, -8, 2, 2.7, palette.ink);
-  ellipse(ctx, 6, -1, 2.5, 2, palette.ink);
-  rounded(ctx, -20, -17, 23, 6, 3, '#7fb0d7', palette.ink, 1.8);
-  rounded(ctx, -21, -12, 8, 4, 2, '#e5edf6', palette.ink, 1.4);
+function image(ctx: CanvasRenderingContext2D, art: ArtSet | null, key: string, x: number, y: number, w?: number, h?: number): boolean {
+  const source = art?.images.get(key);
+  if (!source) return false;
+  ctx.drawImage(source, x, y, w ?? source.naturalWidth, h ?? source.naturalHeight);
+  return true;
 }
-function fox(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#d97936'; ctx.strokeStyle = palette.ink; ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(-20, -8); ctx.lineTo(-21, -24); ctx.lineTo(-6, -18); ctx.lineTo(2, -24);
-  ctx.lineTo(5, -8); ctx.lineTo(13, 1); ctx.lineTo(-7, 9); ctx.closePath();
-  ctx.fill(); ctx.stroke();
-  ellipse(ctx, -2, 1, 12, 7, '#f9deb3');
-  ellipse(ctx, -1, -8, 2, 2.8, palette.ink);
-  ellipse(ctx, 11, 0, 2.5, 2, palette.ink);
-}
-function drawCart(ctx: CanvasRenderingContext2D, actor: ActorState, config: ActorConfig) {
-  ctx.save();
-  ctx.translate(actor.position.x, actor.position.y);
-  ctx.rotate(actor.heading);
-  const color = config.color === 'blue' ? palette.blue : palette.orange;
-  const light = config.color === 'blue' ? palette.blueLight : palette.orangeLight;
-  ellipse(ctx, 0, 5, 47, 30, '#b2a58e75');
-  for (const x of [-25, 25]) for (const y of [-21, 21]) {
-    rounded(ctx, x - 11, y - 8, 22, 16, 7, '#393737', '#242423', 2);
-    rounded(ctx, x - 6, y - 6, 12, 12, 5, '#74736b');
+
+function drawArenaBackground(ctx: CanvasRenderingContext2D, arena: ArenaConfig, art: ArtSet | null) {
+  const { width, height } = arena;
+  const wall = Math.min(22, width / 12, height / 12);
+  const margin = wall * 0.8;
+  rounded(ctx, 0, 0, width, height, 13, palette.graphite, palette.ink, 2.4);
+  ctx.save(); ctx.beginPath(); ctx.roundRect(margin, margin, width - 2 * margin, height - 2 * margin, 12); ctx.clip();
+  ctx.fillStyle = palette.floor; ctx.fillRect(0, 0, width, height);
+  const tile = 64;
+  for (let x = 0; x < width; x += tile) for (let y = 0; y < height; y += tile) image(ctx, art, 'arena/floor_tile', x, y, tile, tile);
+  // Restrained court markings and corner decals; no gameplay zones implied.
+  ctx.strokeStyle = '#af9477'; ctx.lineWidth = 2.8; ctx.setLineDash([30, 13]);
+  ctx.beginPath(); ctx.arc(width / 2, height / 2, Math.min(width, height) * 0.23, 0, Math.PI * 2); ctx.stroke();
+  ctx.lineWidth = 1.7; ctx.beginPath(); ctx.moveTo(width / 2, margin + 24); ctx.lineTo(width / 2, height - margin - 24); ctx.stroke(); ctx.setLineDash([]);
+  const inset = margin + 7, k = 36;
+  ctx.fillStyle = '#ce8356';
+  for (const [x, y, dx, dy] of [[inset, inset, 1, 1], [width - inset, inset, -1, 1], [inset, height - inset, 1, -1], [width - inset, height - inset, -1, -1]] as const) {
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + dx * k, y); ctx.lineTo(x, y + dy * k); ctx.closePath(); ctx.fill();
   }
-  rounded(ctx, -37, -22, 75, 44, 18, color, palette.ink, 2.6);
-  rounded(ctx, -31, -17, 59, 34, 14, light, palette.ink, 1.6);
-  rounded(ctx, -25, -15, 32, 31, 11, '#423d38', palette.ink, 1.8);
-  if (config.driverId === 'rusty') fox(ctx);
-  else hamster(ctx);
-  rounded(ctx, 10, -13, 17, 26, 6, color, palette.ink, 1.8);
-  rounded(ctx, 32, -21, 11, 42, 5, '#414241', palette.ink, 2);
-  rounded(ctx, 38, -18, 6, 36, 3, '#e7d7a8', palette.ink, 1.8);
-  rounded(ctx, -40, -15, 9, 30, 4, '#55534b', palette.ink, 1.8);
   ctx.restore();
-}
-function drawArena(ctx: CanvasRenderingContext2D, frame: RenderFrame, configs: readonly ActorConfig[]) {
-  const { width, height } = frame.arena;
-  rounded(ctx, 5, 5, width - 10, height - 10, 43, '#958f82', palette.ink, 3);
-  rounded(ctx, 14, 14, width - 28, height - 28, 37, '#d2c09b', palette.ink, 2);
-  rounded(ctx, 26, 26, width - 52, height - 52, 30, '#f2e7cc', '#ac9d7a', 2);
-  ctx.save();
-  ctx.strokeStyle = '#c2b797'; ctx.lineWidth = 1.3;
-  ctx.setLineDash([8, 7]);
-  ctx.beginPath(); ctx.moveTo(width / 2, 42); ctx.lineTo(width / 2, height - 42); ctx.stroke();
-  ctx.beginPath(); ctx.arc(width / 2, height / 2, 38, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
-  for (const y of [height * 0.21, height * 0.79]) {
-    rounded(ctx, 33, y - 11, 10, 22, 4, palette.blue);
-    rounded(ctx, width - 43, y - 11, 10, 22, 4, palette.orange);
-  }
-  for (const actor of frame.actors) {
-    const config = configs.find(item => item.actorId === actor.actorId);
-    if (config) drawCart(ctx, actor, config);
+  // Modular barrier panels. Keep wall art behind carts; boundary constraints remain rule-owned.
+  const corner = wall * 1.42;
+  const drawSides = (len: number) => {
+    const span = Math.max(0, len - 2 * corner);
+    const count = Math.max(1, Math.round(span / 72));
+    const segment = span / count;
+    for (let i = 0; i < count; i++) {
+      if (!image(ctx, art, 'arena/barrier_straight', corner + i * segment, 0, segment, wall)) {
+        rounded(ctx, corner + i * segment + 1, 1, segment - 2, wall - 2, 5, palette.graphite, palette.ink, 1);
+      }
+    }
+  };
+  drawSides(width);
+  ctx.save(); ctx.translate(width, height); ctx.rotate(Math.PI); drawSides(width); ctx.restore();
+  ctx.save(); ctx.translate(width, 0); ctx.rotate(Math.PI / 2); drawSides(height); ctx.restore();
+  ctx.save(); ctx.translate(0, height); ctx.rotate(-Math.PI / 2); drawSides(height); ctx.restore();
+  for (const [x, y] of [[0, 0], [width - corner, 0], [0, height - corner], [width - corner, height - corner]] as const) {
+    if (!image(ctx, art, 'arena/barrier_corner', x, y, corner, corner)) rounded(ctx, x + 2, y + 2, corner - 4, corner - 4, 5, palette.cream, palette.ink);
   }
 }
 
-/** Rendering observes immutable frames; no match state changes occur here. */
-export function createArenaRenderer(canvas: HTMLCanvasElement, configs: readonly ActorConfig[]) {
+function fallbackCart(ctx: CanvasRenderingContext2D, visual: VehicleVisual, diameter: number) {
+  // Mark a compact visual fallback if original images fail. This is not successful art loading.
+  const d = diameter / 2, t = visual.team === 'blue' ? palette.blue : palette.amber;
+  rounded(ctx, -d * 0.84, -d * 0.94, d * 1.68, d * 1.88, d * 0.25, t, palette.ink, 2.4);
+  for (const x of [-d * .86, d * .60]) for (const y of [-d * .65, d * .40]) rounded(ctx, x, y, d * .26, d * .32, 3, palette.graphite, palette.ink);
+  rounded(ctx, -d * .56, -d * .25, d * 1.12, d * .95, 8, palette.ink);
+  ellipse(ctx, 0, 0, d * .30, d * .31, palette.cream, palette.ink, 1.5);
+  ctx.font = 'bold ' + Math.max(9, d * .32) + 'px system-ui'; ctx.fillStyle = palette.ink; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(visual.driver === 'hammy' ? 'H' : 'R', 0, 1);
+}
+function drawCart(ctx: CanvasRenderingContext2D, art: ArtSet | null, actor: ActorState, visual: VehicleVisual, tick: number, pulses: readonly VisualPulse[], diameter: number, reducedMotion: boolean) {
+  const expression: DriverExpression = driverExpression(actor.actorId, actor.boostUntil > tick, pulses);
+  const keys = cartAssetKeys(visual, expression);
+  const boost = actor.boostUntil > tick;
+  const shield = actor.shieldUntil > tick;
+  ctx.save(); ctx.translate(actor.position.x, actor.position.y); ctx.rotate(actor.heading + ART_HEADING_OFFSET);
+  // Boost and shield are based exclusively on rule-owned state, not button clicks or visual collisions.
+  if (boost) {
+    const r = diameter / 2;
+    ctx.strokeStyle = palette.boost; ctx.globalAlpha = .82; ctx.lineWidth = 3; ctx.lineCap = 'round';
+    for (const x of reducedMotion ? [0] : [-r * .28, 0, r * .28]) {
+      ctx.beginPath(); ctx.moveTo(x, r * .70); ctx.lineTo(x, r * (reducedMotion ? .94 : 1.10)); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+  const ready = Object.values(keys).every(key => art?.images.has(key));
+  if (ready) {
+    ctx.save(); ctx.scale(diameter / ART_FRAME, diameter / ART_FRAME); ctx.translate(-ART_ORIGIN, -ART_ORIGIN);
+    image(ctx, art, keys.shadow, 0, 0, 256, 256);
+    for (const [x, y] of WHEEL_MOUNTS) image(ctx, art, keys.wheel, x - 32, y - 40, 64, 80);
+    for (const key of [keys.chassis, keys.power, keys.driver, keys.steering, keys.bumper]) image(ctx, art, key, 0, 0, 256, 256);
+    ctx.restore();
+  } else fallbackCart(ctx, visual, diameter);
+  if (shield) {
+    const radius = diameter * .53;
+    ellipse(ctx, 0, 0, radius, radius, '#87c7ff22', palette.shieldEdge, 2.3);
+    ellipse(ctx, 0, 0, radius - 3, radius - 3, '#00000000', '#d2ecffcc', 1.3);
+  }
+  ctx.restore();
+}
+function drawFeedback(ctx: CanvasRenderingContext2D, frame: RenderFrame, pulses: readonly VisualPulse[], reducedMotion: boolean, diameter: number) {
+  for (const pulse of pulses) {
+    const p = pulseProgress(pulse, frame.tick);
+    ctx.save(); ctx.globalAlpha = Math.max(.12, 1 - p);
+    if (pulse.kind === 'contact') {
+      const heavy = pulse.intensity === 'heavy';
+      ctx.translate(pulse.position.x, pulse.position.y);
+      ctx.strokeStyle = heavy ? '#e99a36' : '#f6edd5'; ctx.lineWidth = heavy ? 4 : 2.5; ctx.lineCap = 'round';
+      const n = reducedMotion ? 3 : heavy ? 7 : 4;
+      for (let i = 0; i < n; i++) {
+        const theta = (i * Math.PI * 2) / n + .25;
+        const r1 = reducedMotion ? 5 : 5 + p * (heavy ? 16 : 9);
+        const r2 = r1 + (heavy ? 14 : 8) * (1 - p * .5);
+        ctx.beginPath(); ctx.moveTo(Math.cos(theta) * r1, Math.sin(theta) * r1);
+        ctx.lineTo(Math.cos(theta) * r2, Math.sin(theta) * r2); ctx.stroke();
+      }
+      if (!reducedMotion && heavy) ellipse(ctx, 0, 0, 2.5, 2.5, '#ffe2ab');
+    } else if (pulse.kind === 'block') {
+      const actor = frame.actors.find(a => a.actorId === pulse.actorId);
+      if (actor) {
+        const radius = diameter * .49 + (reducedMotion ? 0 : p * diameter * .14);
+        ellipse(ctx, actor.position.x, actor.position.y, radius, radius, '#00000000', palette.shield, 3);
+      }
+    }
+    ctx.restore();
+  }
+}
+
+/** Renderer observes read-only frames and independent catalog keys, without modifying a session. */
+export function createArenaRenderer(canvas: HTMLCanvasElement, configs: readonly ActorConfig[], catalog?: Catalog, options: RendererOptions = {}) {
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas2D is unavailable');
+  const visuals = new Map(configs.map(config => [config.actorId, resolveVehicleVisual(config, catalog)]));
   let latest: RenderFrame | null = null;
+  let art: ArtSet | null = null;
+  let pulses: readonly VisualPulse[] = [];
+  let lastTick = -1;
+  let closed = false;
+  let background: HTMLCanvasElement | null = null;
+  let backgroundKey = '';
+  const mq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
+  const artDiameter = options.cartArtDiameter && Number.isFinite(options.cartArtDiameter) && options.cartArtDiameter > 0 ? options.cartArtDiameter : DEFAULT_CART_ART_DIAMETER;
+  canvas.dataset.artState = 'loading';
+
   function render() {
-    if (!ctx || !latest) return;
+    if (!ctx || !latest || closed) return;
     const dpr = Math.min(globalThis.devicePixelRatio || 1, 2);
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w) canvas.width = w;
     if (canvas.height !== h) canvas.height = h;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, w, h);
-    const scale = Math.min(w / latest.arena.width, h / latest.arena.height);
-    ctx.setTransform(scale, 0, 0, scale, (w - latest.arena.width * scale) / 2, (h - latest.arena.height * scale) / 2);
-    drawArena(ctx, latest, configs);
+    const { width, height, id } = latest.arena;
+    if (!(width > 0 && height > 0)) return;
+    const key = id + ':' + width + ':' + height + ':' + (art ? 'art' : 'loading');
+    if (!background || key !== backgroundKey) {
+      background = document.createElement('canvas');
+      const density = Math.min(2, 2048 / Math.max(width, height));
+      background.width = Math.max(1, Math.ceil(width * density)); background.height = Math.max(1, Math.ceil(height * density));
+      const layer = background.getContext('2d');
+      if (layer) { layer.scale(background.width / width, background.height / height); drawArenaBackground(layer, latest.arena, art); }
+      backgroundKey = key;
+    }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
+    const scale = Math.min(w / width, h / height);
+    ctx.setTransform(scale, 0, 0, scale, (w - width * scale) / 2, (h - height * scale) / 2);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, width, height); ctx.clip();
+    ctx.drawImage(background, 0, 0, width, height);
+    const reducedMotion = options.reducedMotion ?? mq?.matches ?? false;
+    for (const actor of latest.actors) {
+      const visual = visuals.get(actor.actorId);
+      if (visual) drawCart(ctx, art, actor, visual, latest.tick, pulses, artDiameter, reducedMotion);
+    }
+    drawFeedback(ctx, latest, pulses, reducedMotion, artDiameter);
+    if (art?.missing.length) {
+      ctx.fillStyle = palette.ink; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+      ctx.fillText('部分素材未加载', width / 2, height - 30);
+    }
+    ctx.restore();
   }
-  const observer = new ResizeObserver(render);
-  observer.observe(canvas);
+  const observer = new ResizeObserver(render); observer.observe(canvas);
+  mq?.addEventListener('change', render);
+  void loadArenaArt().then(loaded => {
+    if (closed) return;
+    art = loaded; canvas.dataset.artState = loaded.missing.length ? 'fallback' : 'ready';
+    canvas.dataset.artMissing = String(loaded.missing.length);
+    background = null; render();
+  });
   return {
-    update(frame: RenderFrame) { latest = frame; render(); },
-    close() { observer.disconnect(); latest = null; },
+    update(frame: RenderFrame) {
+      if (closed) return;
+      pulses = updatePulses(pulses, lastTick, frame); lastTick = frame.tick; latest = frame; render();
+    },
+    close() {
+      if (closed) return; closed = true;
+      observer.disconnect(); mq?.removeEventListener('change', render);
+      latest = null; background = null; pulses = [];
+    },
   };
 }
