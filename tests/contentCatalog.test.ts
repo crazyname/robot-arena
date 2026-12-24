@@ -165,24 +165,34 @@ test('stage match config uses catalog actor stats instead of preview IDs and ret
 });
 
 /** Preview initializer is used only for public state fixtures; tests don't claim gameplay. */
-function aiState(style: AiStyle, distance: number, rivalBoostUntil = 0): MatchState {
+function aiState(style: AiStyle, distance: number, rivalBoostUntil = 0, tick = 23): MatchState {
   const base = createStageMatchConfig({ matchId: 'decision', stage: 1, playerId: 'local', build: starterBuild });
   const config = { ...base, actors: [base.actors[0]!, { ...base.actors[1]!, controller: { kind: 'ai', style } as const }] };
   const state = previewKernel.initialize(config);
-  return { ...state, tick: 11, actors: [
+  return { ...state, tick, actors: [
     { ...state.actors[0]!, position: { x: 20, y: 20 }, boostUntil: rivalBoostUntil },
     { ...state.actors[1]!, position: { x: 20 + distance, y: 20 }, energy: 90 },
   ] };
 }
 
-test('three AI styles make different deterministic decisions on the same public match state', () => {
+test('three retuned AI styles retain distinct deterministic decision vectors', () => {
   const controller = createCatalogAiController();
-  const decisions = (style: AiStyle, distance: number, boostUntil = 0) => controller.commandsForTick(aiState(style, distance, boostUntil));
-  assert.deepEqual(decisions('aggressive', 120), [{ actorId: 'rival', tick: 12, seq: 12, kind: 'boost' }]);
-  assert.deepEqual(decisions('steady', 120), [{ actorId: 'rival', tick: 12, seq: 12, kind: 'shield' }]);
-  assert.deepEqual(decisions('nimble', 120), []);
-  assert.deepEqual(decisions('nimble', 170), [{ actorId: 'rival', tick: 12, seq: 12, kind: 'boost' }]);
-  assert.deepEqual(decisions('nimble', 105, 50), [{ actorId: 'rival', tick: 12, seq: 12, kind: 'shield' }]);
+  const decisions = (style: AiStyle, distance: number, boostUntil = 0, tick = 23) =>
+    controller.commandsForTick(aiState(style, distance, boostUntil, tick));
+  const command = (kind: 'boost' | 'shield', tick = 24) => [{ actorId: 'rival', tick, seq: tick, kind }];
+  assert.deepEqual(decisions('aggressive', 120), command('boost'));
+  assert.deepEqual(decisions('steady', 120), []);
+  assert.deepEqual(decisions('nimble', 120), command('boost'));
+  assert.deepEqual(decisions('steady', 95), command('shield'));
+  assert.deepEqual(decisions('steady', 95, 0, 11), []);
+  assert.deepEqual(decisions('nimble', 95, 0, 11), command('shield', 12));
+  assert.deepEqual(decisions('aggressive', 95), []);
+  assert.deepEqual(decisions('aggressive', 95, 50), command('shield'));
+  assert.deepEqual(decisions('aggressive', 240), command('boost'));
+  assert.deepEqual(decisions('nimble', 240), []);
+  const vectors = (['aggressive', 'steady', 'nimble'] as const).map(style =>
+    [decisions(style, 120), decisions(style, 95, 0, 11), decisions(style, 240)]);
+  assert.equal(new Set(vectors.map(vector => JSON.stringify(vector))).size, 3);
   const fixture = aiState('aggressive', 120);
   const before = structuredClone(fixture);
   assert.deepEqual(controller.commandsForTick(fixture), controller.commandsForTick(fixture));
@@ -195,8 +205,8 @@ test('AI avoids low energy, cooldown, already active skill, finished and off-cad
   const withActor = (overrides: Partial<MatchState['actors'][number]>): MatchState =>
     ({ ...base, actors: [base.actors[0]!, { ...base.actors[1]!, ...overrides }] });
   assert.deepEqual(controller.commandsForTick(withActor({ energy: 1 })), []);
-  assert.deepEqual(controller.commandsForTick(withActor({ cooldownUntil: { boost: 13, shield: 0 } })), []);
-  assert.deepEqual(controller.commandsForTick(withActor({ boostUntil: 13 })), []);
+  assert.deepEqual(controller.commandsForTick(withActor({ cooldownUntil: { boost: 25, shield: 0 } })), []);
+  assert.deepEqual(controller.commandsForTick(withActor({ boostUntil: 25 })), []);
   assert.deepEqual(controller.commandsForTick({ ...base, tick: 10 }), []);
   assert.deepEqual(controller.commandsForTick({ ...base, status: 'finished' }), []);
   assert.deepEqual(controller.commandsForTick({ ...base, tick: base.config.durationTicks }), []);

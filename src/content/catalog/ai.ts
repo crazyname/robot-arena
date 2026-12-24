@@ -20,15 +20,15 @@ export const AI_STYLES: Readonly<Record<AiStyle, AiStyleDefinition>> = Object.fr
   }),
   steady: style({
     id: 'steady', name: '稳健型', description: '优先留能量保护自己，远距离才加速。',
-    decisionPeriod: 12, boostMinEnergy: 65, shieldMinEnergy: 28,
-    boostMinDistance: 0.52, boostMaxDistance: 1.5, shieldDistance: 0.38,
+    decisionPeriod: 24, boostMinEnergy: 65, shieldMinEnergy: 46,
+    boostMinDistance: 0.52, boostMaxDistance: 1.5, shieldDistance: 0.27,
     preferShield: true, shieldRequiresIncomingBoost: false,
   }),
   nimble: style({
-    id: 'nimble', name: '机动型', description: '中距离选择加速，近距离发现对手加速才防护。',
-    decisionPeriod: 12, boostMinEnergy: 45, shieldMinEnergy: 32,
-    boostMinDistance: 0.42, boostMaxDistance: 0.62, shieldDistance: 0.31,
-    preferShield: true, shieldRequiresIncomingBoost: true,
+    id: 'nimble', name: '机动型', description: '中距离积极加速，靠近时适度防护。',
+    decisionPeriod: 12, boostMinEnergy: 36, shieldMinEnergy: 40,
+    boostMinDistance: 0.32, boostMaxDistance: 0.62, shieldDistance: 0.28,
+    preferShield: false, shieldRequiresIncomingBoost: false,
   }),
 });
 /**
