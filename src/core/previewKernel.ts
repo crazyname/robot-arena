@@ -11,6 +11,7 @@ export const previewKernel: RuleKernel = {
       config, tick: 0, status: 'running', rngState: config.seed >>> 0, result: null,
       actors: config.actors.map((actor, index) => ({
         actorId: actor.actorId,
+        lastCommandSeq: 0,
         position: { x: config.arena.width * (index === 0 ? 0.27 : 0.73), y: config.arena.height * 0.51 },
         velocity: { x: 0, y: 0 },
         heading: index === 0 ? 0 : Math.PI,

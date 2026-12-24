@@ -52,6 +52,8 @@ export type MatchConfig = Readonly<{
 }>;
 export type ActorState = Readonly<{
   actorId: ActorId;
+  /** Last structurally valid command sequence consumed by the pure kernel. */
+  lastCommandSeq: number;
   position: Vec2;
   velocity: Vec2;
   heading: number; // radians, clockwise from positive x in screen/world coordinates
