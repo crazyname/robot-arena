@@ -1,0 +1,88 @@
+:root {
+  font-family: system-ui, "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  line-height: 1.35;
+  color: #373432;
+  background: #d4cfc3;
+  font-synthesis: none;
+  --ink: #373432;
+  --paper: #f8f1df;
+  --blue: #4f82b7;
+  --orange: #d68545;
+  -webkit-tap-highlight-color: transparent;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible { outline: 3px solid #253fb0; outline-offset: 3px; }
+button:disabled { opacity: .52; cursor: default; }
+#app { max-width: 430px; margin: 0 auto; min-height: 100dvh; background: var(--paper); }
+.screen { padding: max(16px, env(safe-area-inset-top)) 18px max(16px, env(safe-area-inset-bottom)); min-height: 100dvh; }
+.home { display: flex; flex-direction: column; gap: 14px; }
+.topbar, .match-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+.wordmark { font-size: 17px; font-weight: 950; letter-spacing: -.06em; }
+.dot { color: var(--orange); }
+.build-tag { font-size: 11px; font-weight: 700; border: 1px solid #cbbd9e; border-radius: 12px; padding: 5px 10px; background: #f2e6cb; white-space: nowrap; }
+.hero { padding: 2px 2px 0; }
+.eyebrow { font-size: 12px; font-weight: 750; letter-spacing: .08em; color: #6f6454; margin: 0 0 6px; }
+h1 { font-size: clamp(42px, 11.5vw, 52px); line-height: 1.01; letter-spacing: -.07em; margin: 0; font-weight: 950; }
+.intro { margin: 10px 0 0; color: #5c5347; font-size: 13px; }
+.home-stage { display: flex; flex-direction: column; flex: 1; min-height: 225px; padding: 12px; border: 2px solid #423d35; border-radius: 22px; background: #e9deca; box-shadow: 0 4px 0 #423d35; }
+.racer-tags, .stage-label { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; }
+.racer-tags { padding: 0 3px 5px; }
+.racer-tags span, .racer-name { display: flex; gap: 5px; align-items: center; white-space: nowrap; }
+.swatch { display: inline-block; width: 11px; height: 11px; border: 1px solid #363332; border-radius: 4px; flex: 0 0 auto; }
+.swatch.blue { background: var(--blue); }
+.swatch.orange { background: var(--orange); }
+.arena-canvas { width: 100%; min-height: 0; display: block; }
+.home-stage .arena-canvas { height: clamp(165px, 36dvh, 330px); flex: 1; }
+.stage-label { color: #685c49; margin-top: 6px; font-size: 10px; }
+.home-actions { margin-top: auto; padding-top: 5px; }
+.primary { width: 100%; min-height: 56px; border: 2px solid var(--ink); background: var(--blue); color: white; font-weight: 850; font-size: 21px; border-radius: 15px; box-shadow: 0 4px 0 var(--ink); display: flex; justify-content: space-between; align-items: center; padding: 10px 18px; }
+.primary:active, .skill:active { transform: translateY(2px); box-shadow: 0 2px 0 var(--ink); }
+.note { margin: 11px 0 0; font-size: 11px; color: #716651; line-height: 1.45; text-align: center; }
+.match { display: flex; height: 100dvh; flex-direction: column; gap: 11px; min-height: 0; }
+.icon-button { border: 1.5px solid var(--ink); border-radius: 12px; background: #f4e6c8; min-width: 44px; min-height: 44px; font-weight: 800; font-size: 22px; }
+.text-button { font-size: 13px; padding: 5px 12px; }
+.hud { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 10px; align-items: center; }
+.racer { min-width: 0; }
+.racer-name { font-size: 13px; font-weight: 850; }
+.racer-name small { font-size: 9px; color: #655a48; font-weight: 650; }
+.opponent .racer-name, .opponent .hp-text { justify-content: flex-end; text-align: right; }
+progress { display: block; appearance: none; width: 100%; height: 10px; border: 1px solid #423d35; border-radius: 10px; overflow: hidden; background: #c7baa0; }
+progress::-webkit-progress-bar { background: #c7baa0; }
+progress::-webkit-progress-value { background: var(--blue); }
+progress::-moz-progress-bar { background: var(--blue); }
+.opponent progress::-webkit-progress-value { background: var(--orange); }
+.opponent progress::-moz-progress-bar { background: var(--orange); }
+.hp-text { display: block; color: #645a4b; font-size: 10px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.racer progress { margin: 4px 0 0; }
+.timer { font-size: 23px; font-variant-numeric: tabular-nums; font-weight: 900; border: 1.5px solid var(--ink); background: white; padding: 3px 8px; border-radius: 10px; letter-spacing: -.04em; }
+.match-stage { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: 8px; border-radius: 20px; background: #eadfc8; border: 2px solid #423d35; box-shadow: 0 4px 0 #423d35; }
+.match-stage canvas { flex: 1; height: 0; }
+.energy { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 750; }
+.energy progress { flex: 1; }
+.command-box { display: flex; flex-direction: column; gap: 8px; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.skill { display: flex; align-items: center; gap: 8px; padding: 8px 12px; min-height: 60px; border: 2px solid var(--ink); border-radius: 15px; box-shadow: 0 4px 0 var(--ink); text-align: left; font-size: 18px; font-weight: 850; }
+.skill small { display: block; font-size: 10px; font-weight: 650; }
+.skill.boost { background: #edb767; }
+.skill.shield { background: #a6c6df; }
+.skill-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 9px; border: 1px solid #554835; background: #fff1d680; font-weight: 900; font-size: 25px; }
+.live-message { margin: 1px 0 0; font-size: 11px; line-height: 1.4; min-height: 2.8em; color: #5c5347; }
+@media (max-height: 650px) {
+  .screen { padding: max(8px, env(safe-area-inset-top)) 13px max(9px, env(safe-area-inset-bottom)); }
+  .home { gap: 8px; }
+  h1 { font-size: 39px; }
+  .intro { margin-top: 5px; font-size: 12px; }
+  .home-stage { min-height: 172px; padding: 7px; }
+  .home-stage .arena-canvas { height: clamp(132px, 30dvh, 190px); }
+  .primary { min-height: 50px; font-size: 19px; }
+  .note { margin-top: 9px; font-size: 10px; }
+  .match { gap: 8px; }
+  .match-stage { padding: 5px; }
+  .skill { min-height: 52px; }
+  .live-message { min-height: 2.8em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .primary:active, .skill:active { transform: none; }
+}
