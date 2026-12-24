@@ -1,11 +1,11 @@
-"""M1 production UI smoke plus one complete real-time browser round.
+"""M2 production UI smoke, complete real-time round, reward, garage, reload and replay.
 Only visible DOM cues and ordinary taps control the player; no rule-state injection,
 clock acceleration or forced outcomes. This is a scripted UI playthrough, not human-user research.
 """
 from playwright.sync_api import sync_playwright, expect, TimeoutError as PlaywrightTimeout
 from pathlib import Path
 import json, os, time
-evidence = Path(os.environ.get("EVIDENCE_DIR", "../robot-arena-m1-evidence"))
+evidence = Path(os.environ.get("EVIDENCE_DIR", "../robot-arena-m2-evidence"))
 evidence.mkdir(parents=True, exist_ok=True)
 report, complete = [], {}
 url = os.environ.get("PREVIEW_URL", "http://127.0.0.1:4177/")
@@ -78,7 +78,7 @@ with sync_playwright() as p:
                 contacts=observed["contacts"]
                 if cue in ("boost","shield") and page.locator("#"+cue).is_enabled():
                     # Small observation/reaction delay, ordinary touch, no hidden state.
-                    page.wait_for_timeout(100)
+                    page.wait_for_timeout(400)
                     if page.locator("#"+cue).count() and page.locator("#"+cue).is_enabled():
                         elapsed=round(time.monotonic()-round_start,2)
                         try:
@@ -111,7 +111,10 @@ with sync_playwright() as p:
               contacts:Number(document.querySelector('#result-contacts').textContent),
               boosts:Number(document.querySelector('#result-boosts').textContent),
               shields:Number(document.querySelector('#result-shields').textContent),
-              blocks:Number(document.querySelector('#result-blocks').textContent)
+              blocks:Number(document.querySelector('#result-blocks').textContent),
+              reward:Number(document.querySelector('#reward-scrap').textContent.replace('+','')),
+              scrap:Number(document.querySelector('#result-scrap').textContent),
+              nextStage:Number(document.querySelector('#next-stage').textContent)
             })""")
             assert settlement["width"] <= width and settlement["height"] <= height, settlement
             assert settlement["contacts"] > 0 and settlement["boosts"] > 0 and settlement["shields"] > 0, settlement
@@ -119,14 +122,48 @@ with sync_playwright() as p:
             assert ((pp>=rp and "胜利" in settlement["outcome"]) or (pp<=rp and "惜败" in settlement["outcome"]) or
                     (pp==rp and "平局" in settlement["outcome"])), settlement
             page.screenshot(path=str(evidence / "390x844_actual_result.png"))
-            page.get_by_role("button",name="立即再战").tap()
+            expected_reward=28 if "胜利" in settlement["outcome"] else 16 if "平局" in settlement["outcome"] else 12
+            assert settlement["reward"] == expected_reward and settlement["scrap"] == expected_reward, settlement
+            assert settlement["nextStage"] == (2 if "胜利" in settlement["outcome"] else 1), settlement
+            expect(page.locator("#storage-status")).to_contain_text("已保存到本机")
+            page.locator("#result-garage").tap()
+            expect(page.locator("#garage-scrap")).to_have_text(str(expected_reward))
+            expect(page.locator("#equip-tires-swift")).to_be_enabled()
+            old_mobility=int(page.locator("#stat-mobility").inner_text())
+            page.locator("#equip-tires-swift").tap()
+            expect(page.locator("#part-tires-swift")).to_contain_text("已装备")
+            new_mobility=int(page.locator("#stat-mobility").inner_text())
+            assert new_mobility > old_mobility
+            expect(page.locator("#loadout-budget")).to_have_text("13/14")
+            page.locator("#upgrade-tires-swift").tap()
+            expect(page.locator("#vehicle-level")).to_have_text("2")
+            expect(page.locator("#part-tires-swift")).to_contain_text("Lv.2")
+            remaining=expected_reward-12
+            expect(page.locator("#garage-scrap")).to_have_text(str(remaining))
+            page.screenshot(path=str(evidence / "390x844_actual_garage.png"),full_page=True)
+            page.reload(wait_until="networkidle")
+            expect(start).to_be_visible()
+            expect(page.locator("#home-scrap")).to_have_text(str(remaining))
+            expect(page.locator("#home-stage")).to_contain_text("第"+str(settlement["nextStage"])+"关")
+            expect(page.locator("#storage-status")).to_contain_text("已读取本地存档")
+            page.locator("#garage").tap()
+            expect(page.locator("#part-tires-swift")).to_contain_text("已装备")
+            expect(page.locator("#part-tires-swift")).to_contain_text("Lv.2")
+            expect(page.locator("#vehicle-level")).to_have_text("2")
+            expected_durability=int(page.locator("#stat-durability").inner_text())
+            page.locator("#garage-start").tap()
             expect(page.locator("#contacts")).to_have_text("0")
             expect(page.locator("#boost")).to_be_enabled()
+            assert int(page.locator("#player-hp").get_attribute("max")) == expected_durability
             page.get_by_role("button",name="返回首页").tap()
             expect(start).to_be_visible()
+            expect(page.locator("#home-scrap")).to_have_text(str(remaining))
+            settlement["garage"]={"equipped":"tires-swift","level":2,"resourceSpent":12,"remaining":remaining,
+                                  "mobilityBefore":old_mobility,"mobilityAfterEquip":new_mobility,
+                                  "reloaded":True,"nextMatchDurability":expected_durability}
             complete={"wallSecondsAfterPause":wall,"inputTaps":taps,"settlement":settlement,
-                      "method":"real-time UI-only visible cue observations and touch inputs (scripted, not human tester)"}
-            print("M1 complete UI round:", json.dumps(complete,ensure_ascii=False),flush=True)
+                      "method":"real-time UI-only visible cues and 400ms reaction-delay touch inputs (scripted, not human tester)"}
+            print("M2 complete UI round and garage:", json.dumps(complete,ensure_ascii=False),flush=True)
         assert not errors and not failures, (errors,failures)
         report.append({"viewport":f"{width}x{height}", "home":home,"match":match,
                        "checks":"home, actual canvas, pause freeze, resume, skill, contact, return, restart","errors":errors})

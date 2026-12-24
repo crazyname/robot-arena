@@ -1,9 +1,9 @@
 import { LocalSession } from '../../app/session/localSession.ts';
-import { createM1Config, FIRST_STAGE, PLAYER_ID, RIVAL_ID, newMatchMetrics, skillReadiness, takeMatchEvents, timingCue } from '../../app/matchFlow.ts';
+import { PLAYER_ID, RIVAL_ID, newMatchMetrics, skillReadiness, takeMatchEvents, timingCue } from '../../app/matchFlow.ts';
 import type { MatchMetrics } from '../../app/matchFlow.ts';
 import { AI_STYLES, createCatalogAiController, getStage, V2_CATALOG } from '../../content/catalog/index.ts';
 import { TICK_RATE } from '../../core/contracts.ts';
-import type { MatchState, SkillKind } from '../../core/contracts.ts';
+import type { MatchConfig, MatchEvent, MatchState, SkillKind } from '../../core/contracts.ts';
 import { kartKernel, KART_RULES } from '../../core/kartKernel.ts';
 import { intervalScheduler } from '../../platform/tickScheduler.ts';
 import { createArenaRenderer } from '../../render/arena.ts';
@@ -17,13 +17,11 @@ const rejectMessages = {
 } as const;
 const numberText = (n: number) => String(Math.round(n * 10) / 10);
 
-export type FinishedMatch = Readonly<{ state: MatchState; metrics: Readonly<MatchMetrics>; stage: number }>;
+export type FinishedMatch = Readonly<{ state: MatchState; metrics: Readonly<MatchMetrics>; stage: number; events: readonly MatchEvent[] }>;
 
 export function mountMatch(
-  root: HTMLElement, matchId: string, onBack: () => void, onFinished: (match: FinishedMatch) => void,
+  root: HTMLElement, config: MatchConfig, stage: number, reducedMotion: boolean, onBack: () => void, onFinished: (match: FinishedMatch) => void,
 ): () => void {
-  const stage = FIRST_STAGE;
-  const config = createM1Config(matchId, stage);
   const player = config.actors[0]!;
   const rival = config.actors[1]!;
   const style = getStage(stage).aiStyle;
@@ -35,9 +33,9 @@ export function mountMatch(
         <button type="button" class="icon-button text-button" id="pause" aria-pressed="false">暂停</button>
       </header>
       <div class="hud">
-        <div class="racer player"><span class="racer-name"><img class="portrait" alt="" src="${assetUrl('drivers/hammy_portrait_idle')}"/> ${player.displayName} <small>你</small></span><progress id="player-hp" aria-label="玩家耐久" max="${player.stats.durability}" value="${player.stats.durability}"></progress><span id="player-num" class="hp-text"></span></div>
+        <div class="racer player" data-team="${player.color}"><span class="racer-name"><img class="portrait" alt="" src="${assetUrl('drivers/' + player.driverId + '_portrait_idle')}"/> ${player.displayName} <small>你</small></span><progress id="player-hp" aria-label="玩家耐久" max="${player.stats.durability}" value="${player.stats.durability}"></progress><span id="player-num" class="hp-text"></span></div>
         <div class="timer" id="timer" aria-label="剩余时间">2:30</div>
-        <div class="racer opponent"><span class="racer-name"><img class="portrait" alt="" src="${assetUrl('drivers/rusty_portrait_idle')}"/> ${rival.displayName} <small>AI</small></span><progress id="rival-hp" aria-label="对手耐久" max="${rival.stats.durability}" value="${rival.stats.durability}"></progress><span id="rival-num" class="hp-text"></span></div>
+        <div class="racer opponent" data-team="${rival.color}"><span class="racer-name"><img class="portrait" alt="" src="${assetUrl('drivers/' + rival.driverId + '_portrait_idle')}"/> ${rival.displayName} <small>AI</small></span><progress id="rival-hp" aria-label="对手耐久" max="${rival.stats.durability}" value="${rival.stats.durability}"></progress><span id="rival-num" class="hp-text"></span></div>
       </div>
       <div class="match-stage">
         <canvas class="arena-canvas" role="img" aria-label="两辆自动移动的虚拟玩具车，接触、加速及护盾由真实游戏规则控制"></canvas>
@@ -54,7 +52,7 @@ export function mountMatch(
       </div>
     </section>`;
   const session = new LocalSession(kartKernel, intervalScheduler, [createCatalogAiController()]);
-  const renderer = createArenaRenderer(root.querySelector<HTMLCanvasElement>('canvas')!, config.actors, V2_CATALOG);
+  const renderer = createArenaRenderer(root.querySelector<HTMLCanvasElement>('canvas')!, config.actors, V2_CATALOG, { reducedMotion: reducedMotion || undefined });
   const pause = root.querySelector<HTMLButtonElement>('#pause')!;
   const back = root.querySelector<HTMLButtonElement>('#back')!;
   const controls = {
@@ -72,6 +70,7 @@ export function mountMatch(
   const energy = root.querySelector<HTMLProgressElement>('#energy')!;
   const energyNum = root.querySelector<HTMLElement>('#energy-num')!;
   const metrics = newMatchMetrics();
+  const matchEvents: MatchEvent[] = [];
   const pending = new Set<SkillKind>();
   let seq = 0;
   let autoPaused = false;
@@ -128,6 +127,7 @@ export function mountMatch(
     if (state.tick > lastEventTick) {
       lastEventTick = state.tick;
       takeMatchEvents(metrics, events);
+      matchEvents.push(...events);
       contacts.textContent = String(metrics.contacts);
       for (const event of events) {
         if (event.kind === 'commandAccepted' && event.command.actorId === PLAYER_ID) pending.delete(event.command.kind);
@@ -144,7 +144,7 @@ export function mountMatch(
     else if (message.textContent === '对局已暂停。') message.textContent = '对局已继续。';
     if (stopped && state.result && !finished) {
       finished = true;
-      onFinished({ state, metrics: { ...metrics }, stage });
+      onFinished({ state, metrics: { ...metrics }, stage, events: [...matchEvents] });
     }
   });
   function handleVisibility() {

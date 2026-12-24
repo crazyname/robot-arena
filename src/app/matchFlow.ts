@@ -1,6 +1,8 @@
 import { PRESETS, STARTER_LOADOUT, createStageMatchConfig, partLevelsFor } from '../content/catalog/index.ts';
 import type { MatchConfig, MatchEvent, MatchState, SkillKind } from '../core/contracts.ts';
 import { KART_RULES } from '../core/kartKernel.ts';
+import { buildFromSave } from '../progression/index.ts';
+import type { SaveV2 } from '../persistence/contracts.ts';
 
 export const FIRST_STAGE = 1;
 export const PLAYER_ID = 'player';
@@ -9,6 +11,13 @@ export function createM1Config(matchId: string, stage = FIRST_STAGE): MatchConfi
   return createStageMatchConfig({
     matchId, stage, playerId: 'local-player', playerColor: 'blue',
     build: { driverId: PRESETS.starter.driverId, equipped: STARTER_LOADOUT, levels: partLevelsFor(STARTER_LOADOUT) },
+  });
+}
+
+export function createSavedMatchConfig(save: SaveV2, matchId: string): MatchConfig {
+  return createStageMatchConfig({
+    matchId, stage: save.progress.stage, playerId: 'local-player',
+    playerColor: save.vehicle.color, build: buildFromSave(save),
   });
 }
 
@@ -33,11 +42,15 @@ export function timingCue(state: MatchState): TimingCue {
   const distance = Math.hypot(dx, dy);
   const relative = distance > 0 ? ((a.velocity.x - b.velocity.x) * dx + (a.velocity.y - b.velocity.y) * dy) / distance : 0;
   const gap = Math.max(0, distance - KART_RULES.radius * 2);
-  // Shield lasts 1s: offer a readable window before projected contact.
-  if (relative > 18 && gap / relative <= 0.83 && skillReadiness(state, 'shield').available) return 'shield';
-  // Boost is best after separation, before closing to contact, not while already touching.
-  if (relative > 12 && gap >= 42 && gap / relative <= 1.45 &&
-      gap / relative > 0.45 && skillReadiness(state, 'boost').available) return 'boost';
+  // Open a preparation window early enough for a casual 300–500 ms reaction.
+  // Do not require the precise short interval from the M1 prototype.
+  const approaching = relative > 6;
+  const timeToContact = gap / Math.max(relative, 22);
+  if (approaching && timeToContact <= 1.32 && skillReadiness(state, 'shield').available) return 'shield';
+  // Offer boost during useful separation/turnaround and early pursuit, not a
+  // fleeting exact ETA threshold. The actual rule still controls energy/effects.
+  if (gap >= 30 && (!approaching || timeToContact > 1.05) &&
+      skillReadiness(state, 'boost').available) return 'boost';
   return 'wait';
 }
 

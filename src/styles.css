@@ -124,3 +124,59 @@ progress::-moz-progress-bar { background: var(--blue); }
   .result-stats b { font-size:19px; }
   .coach { padding:7px 10px; }
 }
+
+/* M2 local growth and real catalog actions */
+.scrap-badge { font-size:12px; color:#5c4a2b; font-weight:800; padding:4px 8px; border:1px solid #c2aa74; border-radius:10px; background:#f5dfa9; white-space:nowrap; }
+.scrap-badge b { color:#432f10; font-variant-numeric:tabular-nums; }
+.home .eyebrow { display:flex; justify-content:space-between; align-items:center; gap:6px; }
+.home .secondary { margin-top:9px; }
+.garage { display:flex; flex-direction:column; gap:10px; }
+.garage-intro { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.garage-intro h2 { margin:3px 0 0; font-size:25px; letter-spacing:-.04em; }
+.garage-intro .intro { margin:3px 0 0; }
+.workshop-art { display:flex; min-width:55px; max-width:115px; flex-wrap:wrap; justify-content:flex-end; gap:3px; }
+.workshop-art img { width:43px; height:43px; object-fit:contain; background:#e9dcc3; border-radius:7px; }
+.garage-preview { background:#e8ddc8; border:1.5px solid #423d35; border-radius:13px; height:147px; }
+.garage-preview canvas { height:100%; }
+.garage-stats { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.garage-stats > div { display:flex; flex-direction:column; align-items:center; background:#e9dec7; border:1px solid #bcad8e; border-radius:8px; padding:5px; }
+.garage-stats small { font-size:11px; color:#655c4e; }
+.garage-stats b { font-size:21px; }
+.slot-tabs { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.slot-tabs button, .part-actions button, .mini-control button { min-height:44px; border:1.25px solid #675b47; border-radius:9px; background:#f4e9d0; font-weight:750; font-size:12px; padding:5px 6px; }
+.slot-tabs button[aria-pressed="true"] { background:#4f82b7; color:white; border-color:#373432; }
+.garage-parts { display:flex; flex-direction:column; gap:6px; }
+.part-card { border:1px solid #c3b596; border-radius:11px; background:#f6ebd5; padding:8px; }
+.part-card.equipped { border:2px solid #4f82b7; }
+.part-title { display:flex; align-items:center; justify-content:space-between; gap:4px; }
+.part-title b { font-size:14px; }
+.part-title small { font-size:10px; color:#635a49; }
+.part-card p { font-size:11px; margin:5px 0; }
+.part-actions { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+.part-actions button:not(:disabled) { background:#e4c385; }
+.unlock-label { font-size:11px; color:#685b47; }
+.garage-controls { display:flex; flex-direction:column; gap:5px; }
+.mini-control { display:flex; align-items:center; gap:6px; font-size:12px; }
+.mini-control span { min-width:35px; font-weight:800; }
+.mini-control button { flex:1; }
+.motion-setting { font-size:12px; display:flex; align-items:center; gap:6px; min-height:44px; }
+.motion-setting input { width:20px; height:20px; }
+.reward-card { padding:9px 12px; border:1.5px solid #b08f49; background:#f4dfac; border-radius:12px; }
+.reward-card div { display:flex; justify-content:space-between; align-items:center; gap:5px; }
+.reward-card b { font-size:14px; }
+.reward-card b span { font-size:18px; color:#735014; }
+.reward-card small, .reward-card p { font-size:11px; }
+.reward-card p { margin:4px 0 0; color:#654b19; }
+@media(max-height:650px) {
+  .home .home-stage { min-height:140px; }
+  .home .home-stage .arena-canvas { height:clamp(110px,25dvh,150px); }
+  .result .home-actions { padding-top:0; }
+  .result .secondary { margin-top:6px; }
+  .garage-preview { height:125px; }
+  .part-card { padding:6px; }
+}
+
+.racer[data-team="blue"] progress::-webkit-progress-value, progress[data-team="blue"]::-webkit-progress-value { background:var(--blue); }
+.racer[data-team="orange"] progress::-webkit-progress-value, progress[data-team="orange"]::-webkit-progress-value { background:var(--orange); }
+.racer[data-team="blue"] progress::-moz-progress-bar, progress[data-team="blue"]::-moz-progress-bar { background:var(--blue); }
+.racer[data-team="orange"] progress::-moz-progress-bar, progress[data-team="orange"]::-moz-progress-bar { background:var(--orange); }
