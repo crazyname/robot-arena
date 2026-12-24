@@ -1,0 +1,1118 @@
+{
+  "version": "0.1.0",
+  "coordinateSystem": {
+    "width": 256,
+    "height": 256,
+    "origin": [
+      128,
+      128
+    ],
+    "heading": "forward toward -Y",
+    "positiveRotation": "clockwise in screen coordinates",
+    "transparent": true,
+    "notes": "All frame=vehicle layers share the full 256x256 canvas; no trimming. Transform as a group. If sim heading=0 is +X, rotate heading + PI/2. Scale art to desired visible extents independently from simulation collisions."
+  },
+  "palette": {
+    "graphite": "#302E2D",
+    "rubber": "#414044",
+    "cream": "#F5E1BA",
+    "floor": "#E8CCA8",
+    "creamDark": "#D8BC94",
+    "blue": {
+      "hi": "#78B7EA",
+      "mid": "#357FC2",
+      "low": "#23548B",
+      "dark": "#1F4779",
+      "accent": "#B6D9EF"
+    },
+    "amber": {
+      "hi": "#FFC17F",
+      "mid": "#E98536",
+      "low": "#B65122",
+      "dark": "#99421D",
+      "accent": "#FFE0B3"
+    },
+    "health": "#76B94F"
+  },
+  "wheelMountCentersPx": [
+    [
+      54,
+      80
+    ],
+    [
+      202,
+      80
+    ],
+    [
+      54,
+      166
+    ],
+    [
+      202,
+      166
+    ]
+  ],
+  "wheelMountOffsetsFromOriginPx": [
+    [
+      -74,
+      -48
+    ],
+    [
+      74,
+      -48
+    ],
+    [
+      -74,
+      38
+    ],
+    [
+      74,
+      38
+    ]
+  ],
+  "renderSequence": [
+    "shadow (optional)",
+    "4 wheel sprites at mounts",
+    "chassis",
+    "power",
+    "seated driver",
+    "steering_overlay",
+    "bumper"
+  ],
+  "presets": {
+    "hammy": {
+      "team": "blue",
+      "driver": "hammy",
+      "chassis": "balanced",
+      "wheel": "road",
+      "bumper": "rounded",
+      "power": "standard"
+    },
+    "rusty": {
+      "team": "amber",
+      "driver": "rusty",
+      "chassis": "sturdy",
+      "wheel": "grip",
+      "bumper": "wide",
+      "power": "endurance"
+    },
+    "agile_crossmix": {
+      "team": "amber",
+      "driver": "hammy",
+      "chassis": "agile",
+      "wheel": "slick",
+      "bumper": "compact",
+      "power": "speed"
+    }
+  },
+  "assets": {
+    "cart/chassis_balanced_blue": {
+      "svg": "svg/cart/chassis_balanced_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "chassis",
+      "variant": "balanced",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 20,
+      "alphaBoundsPx": [
+        54,
+        37,
+        202,
+        221
+      ],
+      "sha256Svg": "22a4aeff5038b792fc3f9d3621e7f91a6fed2132eaa7988ff87db0656a8b351a"
+    },
+    "cart/chassis_agile_blue": {
+      "svg": "svg/cart/chassis_agile_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "chassis",
+      "variant": "agile",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 20,
+      "alphaBoundsPx": [
+        64,
+        36,
+        192,
+        221
+      ],
+      "sha256Svg": "a5161434da1a6c45f9b45e42aa746f49ca9f0fc0f6ded66a9a4d9a2e7d1bc680"
+    },
+    "cart/chassis_sturdy_blue": {
+      "svg": "svg/cart/chassis_sturdy_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "chassis",
+      "variant": "sturdy",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 20,
+      "alphaBoundsPx": [
+        49,
+        39,
+        207,
+        221
+      ],
+      "sha256Svg": "cc09e982c6659d988147f527f38aea6d84edcf51dc109d96f0b2f1263f2f9a9b"
+    },
+    "cart/bumper_rounded_blue": {
+      "svg": "svg/cart/bumper_rounded_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "bumper",
+      "variant": "rounded",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 50,
+      "alphaBoundsPx": [
+        46,
+        4,
+        210,
+        82
+      ],
+      "sha256Svg": "f53adc8678836fc1b3172a050ce01c9f0c1b82b0afab684b2bbb99c39f599ae1"
+    },
+    "cart/bumper_compact_blue": {
+      "svg": "svg/cart/bumper_compact_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "bumper",
+      "variant": "compact",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 50,
+      "alphaBoundsPx": [
+        60,
+        8,
+        196,
+        75
+      ],
+      "sha256Svg": "65ead98d711ed97bf76d5881db336a04698445397d116ae65ffd4f468f0dc712"
+    },
+    "cart/bumper_wide_blue": {
+      "svg": "svg/cart/bumper_wide_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "bumper",
+      "variant": "wide",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 50,
+      "alphaBoundsPx": [
+        36,
+        10,
+        220,
+        84
+      ],
+      "sha256Svg": "3bdf77f27faf6bbc0260799e4593d5703f39c09533d04e2526ffab2796eeade8"
+    },
+    "cart/power_standard_blue": {
+      "svg": "svg/cart/power_standard_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "power",
+      "variant": "standard",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 21,
+      "alphaBoundsPx": [
+        94,
+        196,
+        162,
+        239
+      ],
+      "sha256Svg": "a3a3d8be8143dda2d88a5e7357b91cb92d13bbf65bd9655d2cd8849ed95ddca5"
+    },
+    "cart/power_speed_blue": {
+      "svg": "svg/cart/power_speed_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "power",
+      "variant": "speed",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 21,
+      "alphaBoundsPx": [
+        87,
+        194,
+        169,
+        242
+      ],
+      "sha256Svg": "f80c28bb2780c2e40a70524f8b5c759416eebb11da5af906dd4eec4360b30d9b"
+    },
+    "cart/power_endurance_blue": {
+      "svg": "svg/cart/power_endurance_blue.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "power",
+      "variant": "endurance",
+      "team": "blue",
+      "frame": "vehicle",
+      "layer": 21,
+      "alphaBoundsPx": [
+        86,
+        196,
+        170,
+        242
+      ],
+      "sha256Svg": "6a1a01f4569b684f2fd04c6c17c6decac924d7fc2b8ddb469f29835f0d3eebae"
+    },
+    "cart/chassis_balanced_amber": {
+      "svg": "svg/cart/chassis_balanced_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "chassis",
+      "variant": "balanced",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 20,
+      "alphaBoundsPx": [
+        54,
+        37,
+        202,
+        221
+      ],
+      "sha256Svg": "f0592595e60a72075e12bea735e5573d70b7e4077d532d03ab4aacfa7aac5777"
+    },
+    "cart/chassis_agile_amber": {
+      "svg": "svg/cart/chassis_agile_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "chassis",
+      "variant": "agile",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 20,
+      "alphaBoundsPx": [
+        64,
+        36,
+        192,
+        221
+      ],
+      "sha256Svg": "e3b398d42f8430737380aa56aebc9f8c90eee7443571e8c7e659cd83815c36ee"
+    },
+    "cart/chassis_sturdy_amber": {
+      "svg": "svg/cart/chassis_sturdy_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "chassis",
+      "variant": "sturdy",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 20,
+      "alphaBoundsPx": [
+        49,
+        39,
+        207,
+        221
+      ],
+      "sha256Svg": "1c94da1bdceba4b024f87924fe52a60a755d850f77ff8d949f338241a5f446b2"
+    },
+    "cart/bumper_rounded_amber": {
+      "svg": "svg/cart/bumper_rounded_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "bumper",
+      "variant": "rounded",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 50,
+      "alphaBoundsPx": [
+        46,
+        4,
+        210,
+        82
+      ],
+      "sha256Svg": "047f47fc0d0353657f835530c46f1975029387d1b0651f71636c6e4988093b6f"
+    },
+    "cart/bumper_compact_amber": {
+      "svg": "svg/cart/bumper_compact_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "bumper",
+      "variant": "compact",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 50,
+      "alphaBoundsPx": [
+        60,
+        8,
+        196,
+        75
+      ],
+      "sha256Svg": "1a01467ec31e743c05c79c64bc751e01cc1c58cb4f8f1bd245e3ef6f595b1359"
+    },
+    "cart/bumper_wide_amber": {
+      "svg": "svg/cart/bumper_wide_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "bumper",
+      "variant": "wide",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 50,
+      "alphaBoundsPx": [
+        36,
+        10,
+        220,
+        84
+      ],
+      "sha256Svg": "5e9e19b2317ac614e1f2450700c068adee347f3ebfda1dba1a12ead21191bb1c"
+    },
+    "cart/power_standard_amber": {
+      "svg": "svg/cart/power_standard_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "power",
+      "variant": "standard",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 21,
+      "alphaBoundsPx": [
+        94,
+        196,
+        162,
+        239
+      ],
+      "sha256Svg": "41bed2c3171d8deef86c098c3597908feff8bb7848b7de9bffa52f219ca5ee17"
+    },
+    "cart/power_speed_amber": {
+      "svg": "svg/cart/power_speed_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "power",
+      "variant": "speed",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 21,
+      "alphaBoundsPx": [
+        87,
+        194,
+        169,
+        242
+      ],
+      "sha256Svg": "aa87ac64e4d415f2a79dd075dbfc37cc0a7a010d4c33fdb7937bee74d44cf0b7"
+    },
+    "cart/power_endurance_amber": {
+      "svg": "svg/cart/power_endurance_amber.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "slot": "power",
+      "variant": "endurance",
+      "team": "amber",
+      "frame": "vehicle",
+      "layer": 21,
+      "alphaBoundsPx": [
+        86,
+        196,
+        170,
+        242
+      ],
+      "sha256Svg": "029c5be7f63f70ed036dc4d1de5b68db162d0aedb6e28958362cb31bf2b86114"
+    },
+    "cart/wheel_road": {
+      "svg": "svg/cart/wheel_road.svg",
+      "sizePx": [
+        64,
+        80
+      ],
+      "anchorPx": [
+        32,
+        40
+      ],
+      "slot": "wheel",
+      "variant": "road",
+      "frame": "wheel",
+      "layer": 10,
+      "alphaBoundsPx": [
+        9,
+        4,
+        55,
+        78
+      ],
+      "sha256Svg": "3bd1bdee9f52dd7f1bc6d95c3eb00f07ff7a58aa471863d16b13b9cc4dff76d9"
+    },
+    "cart/wheel_slick": {
+      "svg": "svg/cart/wheel_slick.svg",
+      "sizePx": [
+        64,
+        80
+      ],
+      "anchorPx": [
+        32,
+        40
+      ],
+      "slot": "wheel",
+      "variant": "slick",
+      "frame": "wheel",
+      "layer": 10,
+      "alphaBoundsPx": [
+        13,
+        6,
+        51,
+        76
+      ],
+      "sha256Svg": "ae06ac09462aa2bbb95ef6fdaf9f0b5b726cbff1cb5c476adbe1f94f3fe08227"
+    },
+    "cart/wheel_grip": {
+      "svg": "svg/cart/wheel_grip.svg",
+      "sizePx": [
+        64,
+        80
+      ],
+      "anchorPx": [
+        32,
+        40
+      ],
+      "slot": "wheel",
+      "variant": "grip",
+      "frame": "wheel",
+      "layer": 10,
+      "alphaBoundsPx": [
+        7,
+        3,
+        57,
+        79
+      ],
+      "sha256Svg": "dc15c4319c83eb88a65739ad691ee7e2b77e2b7b231e0df593570adaf7770e39"
+    },
+    "cart/shadow": {
+      "svg": "svg/cart/shadow.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 0,
+      "alphaBoundsPx": [
+        40,
+        28,
+        216,
+        238
+      ],
+      "sha256Svg": "5d3066571b2e866a2be691172b667769f8c7dc641f70f6c9f97eb32447bbeec9"
+    },
+    "cart/steering_overlay": {
+      "svg": "svg/cart/steering_overlay.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 40,
+      "alphaBoundsPx": [
+        94,
+        84,
+        162,
+        104
+      ],
+      "sha256Svg": "156bc60362d01202acd70537ab9d46a7695faad483d630978531b4778f1f786a"
+    },
+    "drivers/hammy_portrait_idle": {
+      "svg": "svg/drivers/hammy_portrait_idle.svg",
+      "sizePx": [
+        192,
+        192
+      ],
+      "anchorPx": [
+        96,
+        96
+      ],
+      "frame": "portrait",
+      "driver": "hammy",
+      "expression": "idle",
+      "alphaBoundsPx": [
+        20,
+        20,
+        172,
+        175
+      ],
+      "sha256Svg": "c0c2f0dd2a542a428ebd610c7e98cd812515a58ab990112906dc345a0fd9be9a"
+    },
+    "drivers/hammy_portrait_boost": {
+      "svg": "svg/drivers/hammy_portrait_boost.svg",
+      "sizePx": [
+        192,
+        192
+      ],
+      "anchorPx": [
+        96,
+        96
+      ],
+      "frame": "portrait",
+      "driver": "hammy",
+      "expression": "boost",
+      "alphaBoundsPx": [
+        20,
+        20,
+        172,
+        175
+      ],
+      "sha256Svg": "14b43167a3f93f407cbbbc9ae984ea727572afc60d90117b1810358d033fbc4b"
+    },
+    "drivers/hammy_portrait_hit": {
+      "svg": "svg/drivers/hammy_portrait_hit.svg",
+      "sizePx": [
+        192,
+        192
+      ],
+      "anchorPx": [
+        96,
+        96
+      ],
+      "frame": "portrait",
+      "driver": "hammy",
+      "expression": "hit",
+      "alphaBoundsPx": [
+        20,
+        20,
+        172,
+        175
+      ],
+      "sha256Svg": "8faad9c1293be8d8d40cd4450a6d204bc11df1b0ef531a4cef93e354ed414496"
+    },
+    "drivers/rusty_portrait_idle": {
+      "svg": "svg/drivers/rusty_portrait_idle.svg",
+      "sizePx": [
+        192,
+        192
+      ],
+      "anchorPx": [
+        96,
+        96
+      ],
+      "frame": "portrait",
+      "driver": "rusty",
+      "expression": "idle",
+      "alphaBoundsPx": [
+        14,
+        12,
+        178,
+        187
+      ],
+      "sha256Svg": "c4579a4acbb682f5a3fc877a9b2fdb7beda30cbbbbd5bb184f5c59c15b9265e0"
+    },
+    "drivers/rusty_portrait_boost": {
+      "svg": "svg/drivers/rusty_portrait_boost.svg",
+      "sizePx": [
+        192,
+        192
+      ],
+      "anchorPx": [
+        96,
+        96
+      ],
+      "frame": "portrait",
+      "driver": "rusty",
+      "expression": "boost",
+      "alphaBoundsPx": [
+        14,
+        12,
+        178,
+        187
+      ],
+      "sha256Svg": "1b97bd6d7959cf6cb425d6b199888ce953faba11ce3fc8701a376f92d07fdccd"
+    },
+    "drivers/rusty_portrait_hit": {
+      "svg": "svg/drivers/rusty_portrait_hit.svg",
+      "sizePx": [
+        192,
+        192
+      ],
+      "anchorPx": [
+        96,
+        96
+      ],
+      "frame": "portrait",
+      "driver": "rusty",
+      "expression": "hit",
+      "alphaBoundsPx": [
+        14,
+        12,
+        178,
+        187
+      ],
+      "sha256Svg": "7d0647c065f9388382f21843a0e72b257c558811ff1370d0ab63af188cb51b6b"
+    },
+    "drivers/hammy_seated_idle": {
+      "svg": "svg/drivers/hammy_seated_idle.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 30,
+      "driver": "hammy",
+      "expression": "idle",
+      "alphaBoundsPx": [
+        92,
+        90,
+        164,
+        181
+      ],
+      "sha256Svg": "4e9bdb147c1da976f710a03433a6bb26da9c6242cb34a02d0aa4b7b30bc19a41"
+    },
+    "drivers/hammy_seated_boost": {
+      "svg": "svg/drivers/hammy_seated_boost.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 30,
+      "driver": "hammy",
+      "expression": "boost",
+      "alphaBoundsPx": [
+        92,
+        90,
+        164,
+        181
+      ],
+      "sha256Svg": "4fcb49aba1c00181d9cf132e55e4d6e30e8f2fba5e3e8afdbe1528d8161c59e1"
+    },
+    "drivers/hammy_seated_hit": {
+      "svg": "svg/drivers/hammy_seated_hit.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 30,
+      "driver": "hammy",
+      "expression": "hit",
+      "alphaBoundsPx": [
+        92,
+        90,
+        164,
+        181
+      ],
+      "sha256Svg": "26bb9ca52bc2927e11e04a32b60fa460e1c3578c32fa4b865f94bbe180136eb6"
+    },
+    "drivers/rusty_seated_idle": {
+      "svg": "svg/drivers/rusty_seated_idle.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 30,
+      "driver": "rusty",
+      "expression": "idle",
+      "alphaBoundsPx": [
+        89,
+        90,
+        167,
+        181
+      ],
+      "sha256Svg": "ef9429865502f7b87fa672ff729698c31e2eecfbef1fbbf5a602afd0b1382f13"
+    },
+    "drivers/rusty_seated_boost": {
+      "svg": "svg/drivers/rusty_seated_boost.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 30,
+      "driver": "rusty",
+      "expression": "boost",
+      "alphaBoundsPx": [
+        89,
+        90,
+        167,
+        181
+      ],
+      "sha256Svg": "1c9bd48bdb3ab30434a40d799d1e7d37d2ce63664df666782562eebf807ad107"
+    },
+    "drivers/rusty_seated_hit": {
+      "svg": "svg/drivers/rusty_seated_hit.svg",
+      "sizePx": [
+        256,
+        256
+      ],
+      "anchorPx": [
+        128.0,
+        128.0
+      ],
+      "frame": "vehicle",
+      "layer": 30,
+      "driver": "rusty",
+      "expression": "hit",
+      "alphaBoundsPx": [
+        89,
+        90,
+        167,
+        181
+      ],
+      "sha256Svg": "bec39d6dc74b0731f751ab7ddc844777e26ae5b95bfadd983e90db47a4ce26c8"
+    },
+    "arena/floor_tile": {
+      "svg": "svg/arena/floor_tile.svg",
+      "sizePx": [
+        128,
+        128
+      ],
+      "anchorPx": [
+        0,
+        0
+      ],
+      "frame": "tile",
+      "alphaBoundsPx": [
+        0,
+        0,
+        128,
+        128
+      ],
+      "sha256Svg": "e0fd0b0002697670f6b4d499a806aee7c1819738b2a92f1b358de24921f03361"
+    },
+    "arena/barrier_straight": {
+      "svg": "svg/arena/barrier_straight.svg",
+      "sizePx": [
+        128,
+        36
+      ],
+      "anchorPx": [
+        64,
+        18
+      ],
+      "frame": "wall",
+      "alphaBoundsPx": [
+        0,
+        0,
+        128,
+        35
+      ],
+      "sha256Svg": "e144a5bf5e629d7d081efc011320f9ce814576388c4f3812f405a61d327eaa76"
+    },
+    "arena/barrier_corner": {
+      "svg": "svg/arena/barrier_corner.svg",
+      "sizePx": [
+        64,
+        68
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "wall",
+      "alphaBoundsPx": [
+        0,
+        0,
+        64,
+        68
+      ],
+      "sha256Svg": "2089820d3f1efa35cc2fa45bfe62f431088a26f6002d9ee8e54fefc974daa717"
+    },
+    "ui/boost": {
+      "svg": "svg/ui/boost.svg",
+      "sizePx": [
+        64,
+        64
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "icon",
+      "alphaBoundsPx": [
+        10,
+        16,
+        62,
+        48
+      ],
+      "sha256Svg": "6dad75d3baf793629828742836f0fdc669babd19409b217feddb168b4cf10d84"
+    },
+    "ui/shield": {
+      "svg": "svg/ui/shield.svg",
+      "sizePx": [
+        64,
+        64
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "icon",
+      "alphaBoundsPx": [
+        10,
+        8,
+        54,
+        57
+      ],
+      "sha256Svg": "9e3792a400e5ea574a5b0f642c37bef316124e9c0b858fd766c3eb4feb9f323a"
+    },
+    "ui/pause": {
+      "svg": "svg/ui/pause.svg",
+      "sizePx": [
+        64,
+        64
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "icon",
+      "alphaBoundsPx": [
+        18,
+        12,
+        46,
+        52
+      ],
+      "sha256Svg": "1836411e78a5abe1e40d9aa7c3570384a116849afad2e8077f4eace4b459b377"
+    },
+    "ui/sound": {
+      "svg": "svg/ui/sound.svg",
+      "sizePx": [
+        64,
+        64
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "icon",
+      "alphaBoundsPx": [
+        8,
+        12,
+        59,
+        52
+      ],
+      "sha256Svg": "faac382e3972e71085d3a2608f5d82c38cff97ad9b2f8875c3f0e4294adc7855"
+    },
+    "ui/mute": {
+      "svg": "svg/ui/mute.svg",
+      "sizePx": [
+        64,
+        64
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "icon",
+      "alphaBoundsPx": [
+        8,
+        13,
+        60,
+        51
+      ],
+      "sha256Svg": "1cf33d38b00bd45b859d51b26e4b107dabdf5279d6105a999f3de5ffc6cdce91"
+    },
+    "ui/scrap": {
+      "svg": "svg/ui/scrap.svg",
+      "sizePx": [
+        64,
+        64
+      ],
+      "anchorPx": [
+        32,
+        32
+      ],
+      "frame": "icon",
+      "alphaBoundsPx": [
+        3,
+        7,
+        61,
+        57
+      ],
+      "sha256Svg": "fd65b3a0b5abe8048872aa8e5325591f7832017853ee6960e27ef87c15984aed"
+    },
+    "garage/toolbox": {
+      "svg": "svg/garage/toolbox.svg",
+      "sizePx": [
+        128,
+        128
+      ],
+      "anchorPx": [
+        64,
+        110
+      ],
+      "frame": "prop",
+      "alphaBoundsPx": [
+        14,
+        26,
+        114,
+        114
+      ],
+      "sha256Svg": "35a21ce7df0c925c2f68cd69bcd183eda4b44218fcb8c973fd33e9adde878583"
+    },
+    "garage/parts_rack": {
+      "svg": "svg/garage/parts_rack.svg",
+      "sizePx": [
+        128,
+        128
+      ],
+      "anchorPx": [
+        64,
+        115
+      ],
+      "frame": "prop",
+      "alphaBoundsPx": [
+        16,
+        13,
+        112,
+        119
+      ],
+      "sha256Svg": "ded5d877cfcfec0c02195cc550362c316fc9d70a39e5c9836ae4746d44cc6bcd"
+    },
+    "garage/paint_station": {
+      "svg": "svg/garage/paint_station.svg",
+      "sizePx": [
+        128,
+        128
+      ],
+      "anchorPx": [
+        64,
+        115
+      ],
+      "frame": "prop",
+      "alphaBoundsPx": [
+        16,
+        18,
+        112,
+        119
+      ],
+      "sha256Svg": "7668ebc1510cf5cbbc532d2640e729d785c3e5c040d5e6f047d950473012f43d"
+    }
+  },
+  "runtimeFormat": "svg",
+  "source": "A07-V v0.1 original SVG; separate project-private handoff includes PNG exports"
+}
