@@ -1,7 +1,8 @@
 import type { ActorId, MatchEvent, MatchResult, PartId, PartSlot } from '../core/contracts.ts';
 import type { SaveV2 } from '../persistence/contracts.ts';
 
-export type ProgressError = 'not-owned' | 'wrong-slot' | 'max-level' | 'insufficient-scrap' | 'already-settled';
+export type ProgressError = 'not-owned' | 'wrong-slot' | 'max-level' | 'insufficient-scrap' | 'already-settled'
+  | 'over-budget' | 'invalid-part' | 'stale-stage' | 'invalid-settlement';
 export type ProgressChange = Readonly<
   { ok: true; save: SaveV2 } | { ok: false; reason: ProgressError }
 >;
@@ -10,6 +11,8 @@ export type UpgradeQuote = Readonly<
 >;
 export type Settlement = Readonly<{
   result: MatchResult;
+  /** Capture this stage when starting the match, not when settling. */
+  stage: number;
   playerActorId: ActorId;
   events: readonly MatchEvent[];
 }>;
