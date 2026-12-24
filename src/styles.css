@@ -86,3 +86,41 @@ progress::-moz-progress-bar { background: var(--blue); }
 @media (prefers-reduced-motion: reduce) {
   .primary:active, .skill:active { transform: none; }
 }
+
+/* M1 truthful rule HUD and terminal card */
+.portrait { width: 29px; height: 29px; object-fit: contain; flex: 0 0 auto; }
+.racer-name { gap: 3px; }
+.cue { border: 1px solid #c5b89f; background: #f1e6cf; color: #635849; border-radius: 10px; padding: 5px 8px; font-size: 12px; font-weight: 700; text-align: center; }
+.cue[data-cue="boost"] { border-color: #a5702f; background: #f5d39a; color: #64410e; }
+.cue[data-cue="shield"] { border-color: #4f82b7; background: #d7e9f6; color: #2e5273; }
+.result { display: flex; flex-direction: column; gap: 12px; }
+.result h1 { margin: 0; font-size: clamp(46px, 13vw, 62px); }
+.result .intro { margin: 0; }
+.result .eyebrow { margin: 0; }
+.victory { color: #3a648b; }
+.result-card { border: 2px solid var(--ink); border-radius: 18px; padding: 14px; background: #eaddc5; box-shadow: 0 4px 0 var(--ink); }
+.result-health { display:flex; justify-content:space-between; font-size: 15px; font-weight: 800; margin: 5px 0; }
+.result-card progress { height: 14px; margin-bottom: 12px; }
+.rival-final::-webkit-progress-value { background: var(--orange); }
+.rival-final::-moz-progress-bar { background: var(--orange); }
+.result-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 15px; }
+.result-stats > div { display:flex; flex-direction:column; align-items:center; padding: 6px 2px; border-radius:8px; background:#f6edd9; border:1px solid #c2b294; }
+.result-stats b { font-size:22px; font-variant-numeric:tabular-nums; }
+.result-stats small { font-size:10px; white-space:nowrap; }
+.coach { background:#f1e6cb; border:1px solid #c7b88e; border-radius:12px; padding:10px 13px; }
+.coach strong { font-size:14px; }
+.coach p { font-size:13px; margin:4px 0 0; color:#5b513f; }
+.secondary { width: 100%; min-height:44px; font-weight:740; margin-top:10px; border:1.5px solid #6f6553; border-radius:12px; background:#f3e8d0; }
+@media (max-height:650px) {
+  .portrait { width:22px; height:22px; }
+  .cue { font-size:11px; padding:3px 6px; }
+  .command-box { gap:5px; }
+  .result { gap:8px; }
+  .result h1 { font-size:43px; }
+  .result-card { padding:9px; }
+  .result-card progress { margin-bottom:8px; }
+  .result-stats { margin-top:8px; }
+  .result-stats > div { padding:3px 2px; }
+  .result-stats b { font-size:19px; }
+  .coach { padding:7px 10px; }
+}
